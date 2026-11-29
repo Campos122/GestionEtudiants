@@ -24,9 +24,9 @@ namespace GestionEtudiant.Services
                 throw new ArgumentException("Le nom et le prénom sont obligatoires.");
             }
 
-            if (etudiant.Age <= 0)
+            if (etudiant.anne_naissance <= 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(etudiant.Age), "L'âge doit être un nombre positif.");
+                throw new ArgumentOutOfRangeException(nameof(etudiant.anne_naissance), "L'âge doit être un nombre positif.");
             }
 
             // Lambda 1 : vérifier si un étudiant avec le même nom et prénom existe déjà
@@ -94,7 +94,7 @@ namespace GestionEtudiant.Services
             if (ageMinimum.HasValue)
             {
                 // Lambda 5 : filtrer par âge minimum
-                resultat = resultat.Where(e => e.Age >= ageMinimum.Value);
+                resultat = resultat.Where(e => e.anne_naissance >= ageMinimum.Value);
             }
 
             return resultat.ToList();
