@@ -1,7 +1,7 @@
 using System.Globalization;
-using GestionEtudiants.Models;
+using GestionEtudiant.Models;
 
-namespace GestionEtudiants.Views;
+namespace GestionEtudiant.Views;
 
 /// <summary>Vue console : affiche les données et recueille les saisies utilisateur.</summary>
 public sealed class EtudiantView
@@ -35,7 +35,7 @@ public sealed class EtudiantView
         {
             Nom = LireTexte("Nom : "),
             Prenom = LireTexte("Prénom : "),
-            Age = LireEntier("Âge : ", 1, 120),
+            anne_naissance = LireEntier("Âge : ", 1, 120),
             Email = LireEmail()
         };
     }
@@ -68,7 +68,7 @@ public sealed class EtudiantView
     }
 
     public void AfficherEtudiant(Etudiant e) =>
-        Console.WriteLine($"[{e.Id}] {e.Nom} {e.Prenom} | {e.Age} ans | {e.Email}");
+        Console.WriteLine($"[{e.Id}] {e.Nom} {e.Prenom} | {e.anne_naissance} ans | {e.Email}");
 
     public void AfficherSucces(string message)
     {

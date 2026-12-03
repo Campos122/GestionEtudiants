@@ -1,68 +1,42 @@
-
 using System;
 using System.Collections.Generic;
-using GestionEtudiants.Models;
-using GestionEtudiants.Services;
+using GestionEtudiant.Models;
+using GestionEtudiant.Services;
 
-namespace GestionEtudiants.Controllers
+namespace GestionEtudiant.Controllers
 {
     public class EtudiantController
     {
-        private readonly IEtudiantService service;
+        private readonly IEtudiantService _service;
 
         public EtudiantController(IEtudiantService service)
         {
-            this.service = service;
+            _service = service ?? throw new ArgumentNullException(nameof(service));
         }
 
         public void Ajouter(Etudiant etudiant)
         {
-            service.AjouterEtudiant(etudiant);
+            _service.AjouterEtudiant(etudiant);
         }
 
         public List<Etudiant> Lister()
         {
-            return service.ObtenirTousLesEtudiants();
+            return _service.ListerEtudiants();
         }
 
-        public Etudiant? RechercherParMatricule(string matricule)
+        public Etudiant RechercherParId(int id)
         {
-            return service.TrouverParMatricule(matricule);
+            return _service.RechercherParId(id);
         }
 
-        public List<Etudiant> RechercherParNom(string nom)
+        public List<Etudiant> Rechercher(string? motCle = null, int? ageMinimum = null)
         {
-            return service.RechercherParNom(nom);
+            return _service.RechercherEtudiants(motCle, ageMinimum);
         }
 
-        public List<Etudiant> RechercherParFiliere(string filiere)
+        public void Supprimer(int id)
         {
-            return service.RechercherParFiliere(filiere);
-        }
-
-        public void Modifier(string matricule, Etudiant nouvelEtudiant)
-        {
-            service.ModifierEtudiant(matricule, nouvelEtudiant);
-        }
-
-        public void Supprimer(string matricule)
-        {
-            service.SupprimerEtudiant(matricule);
-        }
-
-        public List<Etudiant> ObtenirLesAdmis()
-        {
-            return service.ObtenirEtudiantsAdmis();
-        }
-
-        public List<Etudiant> TrierParMoyenne()
-        {
-            return service.TrierParMoyenne();
-        }
-
-        public double ObtenirMoyenneGenerale()
-        {
-            return service.CalculerMoyenneGenerale();
+            _service.SupprimerEtudiant(id);
         }
     }
 }

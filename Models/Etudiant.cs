@@ -7,6 +7,7 @@ namespace GestionEtudiant.Models
         public int anne_naissance { get; set; }
         public string Nom { get; set; } = string.Empty;
         public string Prenom { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
         public Filiere? Filiere { get; set; } 
         public List<Note> Notes { get; set; } = new List<Note>();
 
