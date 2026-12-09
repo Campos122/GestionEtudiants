@@ -33,8 +33,8 @@ public sealed class EtudiantView
         Console.WriteLine("\n--- Informations de l'étudiant ---");
         return new Etudiant
         {
-            Nom = LireTexte("Nom : "),
-            Prenom = LireTexte("Prénom : "),
+         Nom = LireNomOuPrenom("Nom : "),
+         Prenom = LireNomOuPrenom("Prénom : "),  
             anne_naissance = LireEntier("Âge : ", 1, 120),
             Email = LireEmail()
         };
@@ -100,6 +100,17 @@ public sealed class EtudiantView
             Console.WriteLine("Cette valeur est obligatoire.");
         }
     }
+                 
+          private static string LireNomOuPrenom(string invite)
+{
+    while (true)
+    {
+        string valeur = LireTexte(invite);
+        if (!valeur.Any(char.IsDigit)) return valeur;
+        Console.WriteLine("Ce champ ne doit pas contenir de chiffres.");
+    }
+}
+
 
     private static int LireEntier(string invite, int minimum, int maximum)
     {
