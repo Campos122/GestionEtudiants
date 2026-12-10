@@ -12,6 +12,13 @@ namespace GestionEtudiant.Services
             _repository = repository ?? throw new ArgumentNullException(nameof(repository));
         }
 
+
+
+             private static bool ContientChiffre(string valeur)
+              {
+                return valeur.Any(char.IsDigit);
+               }
+
         public void AjouterEtudiant(Etudiant etudiant)
         {
             if (etudiant == null)
@@ -23,6 +30,16 @@ namespace GestionEtudiant.Services
             {
                 throw new ArgumentException("Le nom et le prénom sont obligatoires.");
             }
+
+            if (ContientChiffre(etudiant.Nom))
+            {
+               throw new ArgumentException("Le nom ne doit pas contenir de chiffres.");
+            }
+
+           if (ContientChiffre(etudiant.Prenom))
+            {
+               throw new ArgumentException("Le prénom ne doit pas contenir de chiffres.");
+          }
 
             if (etudiant.anne_naissance <= 0)
             {
