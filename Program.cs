@@ -6,124 +6,90 @@ using GestionEtudiant.Repositories;
 using GestionEtudiant.Services;
 using GestionEtudiant.Views;
 
-// ============================================================
-//  Point d'entrée de l'application GestionEtudiants
-//  Assemble les couches : Repository -> Service -> Controller -> View
-//  et lance en parallèle l'API REST (http://localhost:5000/).
-// ============================================================
-
 Console.OutputEncoding = Encoding.UTF8;
 Console.InputEncoding = Encoding.UTF8;
 
-// 1) Composition des couches (injection de dépendances manuelle)
-IEtudiantRepository repository = new EtudiantRepositoryImpl();
-IEtudiantService service = new EtudiantServiceImpl(repository);
-EtudiantController controller = new EtudiantController(service);
-EtudiantView view = new EtudiantView();
+// 1) Initialisation de toutes les couches (Repository -> Service -> Controller -> View)
+IEtudiantRepository etudiantRepo = new EtudiantRepositoryImpl();
+IEtudiantService etudiantService = new EtudiantServiceImpl(etudiantRepo);
+EtudiantController etudiantController = new EtudiantController(etudiantService);
+EtudiantView etudiantView = new EtudiantView();
+
+IFiliereRepository filiereRepo = new FiliereRepositoryImpl();
+IFiliereService filiereService = new FiliereServiceImpl(filiereRepo);
+FiliereController filiereController = new FiliereController(filiereService);
+FiliereView filiereView = new FiliereView();
+
+IMatiereRepository matiereRepo = new MatiereRepositoryImpl();
+IMatiereService matiereService = new MatiereServiceImpl(matiereRepo);
+MatiereController matiereController = new MatiereController(matiereService);
+MatiereView matiereView = new MatiereView();
+
+INoteRepository noteRepo = new NoteRepositoryImpl();
+INoteService noteService = new NoteServiceImpl(noteRepo);
+NoteController noteController = new NoteController(noteService);
+NoteView noteView = new NoteView();
 
 // 2) Démarrage de l'API REST en arrière-plan
 ApiRestServer? api = null;
 try
 {
-    api = new ApiRestServer(controller);
+    api = new ApiRestServer(etudiantController);
     _ = api.StartAsync();
-    view.AfficherSucces("API REST démarrée sur http://localhost:5000/api/etudiants");
+    etudiantView.AfficherSucces("API REST démarrée sur http://localhost:5000/api/etudiants");
 }
 catch (HttpListenerException ex)
 {
-    // Port occupé ou droits insuffisants : l'application console reste utilisable
-    view.AfficherErreur($"Impossible de démarrer l'API REST ({ex.Message}). Le mode console reste disponible.");
+    etudiantView.AfficherErreur($"API REST non démarrée ({ex.Message}). Mode console actif.");
     api = null;
 }
 
-// 3) Boucle principale du menu console
+// 3) Boucle du Menu Principal
 bool continuer = true;
 while (continuer)
 {
-    view.AfficherMenu();
-    int choix = view.LireChoix();
+    Console.Clear();
+    Console.WriteLine("==========================================");
+    Console.WriteLine("     SYSTÈME DE GESTION ACADÉMIQUE        ");
+    Console.WriteLine("==========================================");
+    Console.WriteLine("1. Gestion des Étudiants");
+    Console.WriteLine("2. Gestion des Filières");
+    Console.WriteLine("3. Gestion des Matières");
+    Console.WriteLine("4. Gestion des Notes");
+    Console.WriteLine("0. Quitter l'application");
+    Console.Write("Votre choix : ");
 
-    try
+    string? saisie = Console.ReadLine();
+
+    switch (saisie)
     {
-        switch (choix)
-        {
-            case 1: // Ajouter
-                var nouvelEtudiant = view.LireInformationsEtudiant();
-                controller.Ajouter(nouvelEtudiant);
-                view.AfficherSucces($"Étudiant ajouté avec succès (ID : {nouvelEtudiant.Id}).");
-                break;
+        case "1":
+            etudiantView.GererMenu(etudiantController);
+            break;
 
-            case 2: // Afficher tous
-                view.AfficherEtudiants(controller.Lister());
-                break;
+        case "2":
+            filiereView.GererMenu(filiereController, etudiantController);
+            break;
 
-            case 3: // Rechercher
-                string terme = view.LireTermeRecherche();
-                view.AfficherEtudiants(controller.Rechercher(terme));
-                break;
+        case "3":
+            matiereView.GererMenu(matiereController);
+            break;
 
-            case 4: // Modifier
-                int idModif = view.LireIdentifiant();
-                var existant = controller.RechercherParId(idModif); // lève KeyNotFoundException si absent
-                Console.WriteLine("\nÉtudiant actuel :");
-                view.AfficherEtudiant(existant);
-                Console.WriteLine("\nSaisissez les nouvelles informations :");
-                var nouvellesInfos = view.LireInformationsEtudiant();
-                if (view.Confirmer("la modification"))
-                {
-                    existant.Nom = nouvellesInfos.Nom;
-                    existant.Prenom = nouvellesInfos.Prenom;
-                    existant.anne_naissance = nouvellesInfos.anne_naissance;
-                    existant.Email = nouvellesInfos.Email;
-                    view.AfficherSucces("Étudiant modifié avec succès.");
-                }
-                else
-                {
-                    Console.WriteLine("Modification annulée.");
-                }
-                break;
+        case "4":
+            noteView.GererMenu(noteController, etudiantController, matiereController);
+            break;
 
-            case 5: // Supprimer
-                int idSuppr = view.LireIdentifiant();
-                var aSupprimer = controller.RechercherParId(idSuppr);
-                view.AfficherEtudiant(aSupprimer);
-                if (view.Confirmer("la suppression"))
-                {
-                    controller.Supprimer(idSuppr);
-                    view.AfficherSucces("Étudiant supprimé avec succès.");
-                }
-                else
-                {
-                    Console.WriteLine("Suppression annulée.");
-                }
-                break;
+        case "0":
+            continuer = false;
+            break;
 
-            case 0: // Quitter
-                continuer = false;
-                break;
-        }
+        default:
+            etudiantView.AfficherErreur("Choix invalide. Tapez un chiffre entre 0 et 4.");
+            Console.ReadLine();
+            break;
     }
-    catch (KeyNotFoundException ex)
-    {
-        view.AfficherErreur(ex.Message);
-    }
-    catch (ArgumentException ex)
-    {
-        view.AfficherErreur(ex.Message);
-    }
-    catch (InvalidOperationException ex)
-    {
-        view.AfficherErreur(ex.Message);
-    }
-    catch (Exception ex)
-    {
-        view.AfficherErreur($"Erreur inattendue : {ex.Message}");
-    }
-
-    if (continuer) view.Attendre();
 }
 
 // 4) Arrêt propre
 api?.Stop();
 Console.WriteLine("Au revoir !");
-

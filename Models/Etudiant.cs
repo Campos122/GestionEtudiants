@@ -15,7 +15,7 @@ namespace GestionEtudiant.Models
 
         public override string ToString()
         {   
-            string nomFiliere = Filiere != null ? Filiere.Libelle : "Nom définie";
+            string nomFiliere = Filiere != null ? Filiere.Libelle : "Non définie";
             return $"[{Id}] {Matricule} - {Nom.ToUpper()} {Prenom} | Filière : {nomFiliere} | " + 
             " Moyenne : {Moyenne}/20 ({Notes.Count} notes)";
         }
